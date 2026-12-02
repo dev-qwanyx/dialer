@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Qwanyx Dialer — Projet & Force de Vente</title>
+  <link rel="stylesheet" href="css/qwa.css">
+  <link rel="stylesheet" href="css/qwanyx.css">
+  <style>
+    body { margin: 0; display: flex; height: 100vh; overflow: hidden; background: var(--qwa-bg); color: var(--qwa-text); font-family: var(--qwa-font); }
+
+    /* Sidebar */
+    .doc-sidebar {
+      width: 260px; min-width: 260px;
+      background: var(--qwa-surface);
+      border-right: 1px solid var(--qwa-border);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+    }
+    .doc-sidebar-header {
+      padding: 1.25rem 1rem;
+      border-bottom: 1px solid var(--qwa-border);
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .doc-sidebar-header .logo { font-size: 1.4rem; font-weight: 800; color: var(--qwa-accent); }
+    .doc-sidebar-header span { font-weight: 700; font-size: 0.95rem; }
+    .doc-sidebar-nav { flex: 1; overflow-y: auto; padding: 0.5rem 0; }
+    .nav-label {
+      font-size: 0.6rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--qwa-text-dim); opacity: 0.6;
+      padding: 1rem 1rem 0.3rem;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.4rem 1rem; cursor: pointer;
+      font-size: 0.85rem; color: var(--qwa-text-dim);
+      border-radius: var(--qwa-radius); margin: 0 0.4rem;
+      text-decoration: none; transition: background var(--qwa-duration) var(--qwa-ease);
+    }
+    .nav-item:hover { background: var(--qwa-surface-2); color: var(--qwa-text); text-decoration: none; }
+    .nav-item.active { background: var(--qwa-surface-2); color: var(--qwa-text); font-weight: 600; }
+    .nav-item .material-symbols-rounded { font-size: 18px; }
+    .doc-sidebar-footer {
+      padding: 0.75rem 1rem; border-top: 1px solid var(--qwa-border);
+      font-size: 0.7rem; color: var(--qwa-text-dim);
+    }
+
+    /* Content */
+    .doc-content { flex: 1; overflow-y: auto; padding: 2.5rem 3rem; }
+    .doc-inner { max-width: 860px; margin: 0 auto; }
+
+    /* Typography */
+    h1 { font-size: var(--qwa-text-2xl); font-weight: 800; margin-bottom: 0.25rem; }
+    .subtitle { color: var(--qwa-text-dim); font-size: var(--qwa-text-sm); margin-bottom: 2.5rem; }
+    h2 {
+      font-size: var(--qwa-text-lg); font-weight: 700;
+      margin-top: 3rem; margin-bottom: 1rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--qwa-border);
+      scroll-margin-top: 2rem;
+    }
+    h3 { font-size: 1.05rem; font-weight: 600; margin-top: 1.8rem; margin-bottom: 0.6rem; }
+    h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.3rem; }
+    p { margin-bottom: 0.8rem; line-height: 1.7; }
+    a { color: var(--qwa-accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: var(--qwa-font-mono); font-size: 0.85em; background: var(--qwa-surface-2); padding: 0.15em 0.4em; border-radius: 4px; }
+    ul, ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+    li { margin-bottom: 0.3rem; line-height: 1.6; }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--qwa-border); }
+    th { font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--qwa-text-dim); }
+    .r { text-align: right; }
+    .c { text-align: center; }
+    .total td { font-weight: 700; border-top: 2px solid var(--qwa-accent); }
+    .subtotal td { font-weight: 600; border-top: 1px solid var(--qwa-border); }
+    .neg { color: var(--qwa-danger); }
+    .pos { color: var(--qwa-success); }
+    .warn { color: var(--qwa-warning); }
+
+    /* Cards */
+    .concept-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+    .concept-card {
+      background: var(--qwa-surface);
+      border: 1px solid var(--qwa-border);
+      border-radius: var(--qwa-radius-lg);
+      padding: 1.2rem;
+    }
+    .concept-card h4 { display: flex; align-items: center; gap: 0.5rem; }
+    .concept-card p { font-size: 0.88rem; color: var(--qwa-text-dim); margin: 0; }
+
+    /* Badges */
+    .badge {
+      display: inline-block; font-size: 0.65rem; font-weight: 700;
+      padding: 0.15rem 0.5rem; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .badge--accent { background: var(--qwa-accent); color: #fff; }
+    .badge--green { background: var(--qwa-success); color: #fff; }
+    .badge--orange { background: var(--qwa-warning); color: #000; }
+    .badge--red { background: var(--qwa-danger); color: #fff; }
+    .badge--purple { background: #8e44ad; color: #fff; }
+
+    /* Callouts */
+    .note, .warning, .decision {
+      border-radius: var(--qwa-radius);
+      padding: 1rem 1.2rem; margin: 1rem 0;
+      font-size: 0.9rem; line-height: 1.6;
+    }
+    .note { background: var(--qwa-surface-2); border-left: 3px solid var(--qwa-accent); }
+    .warning { background: var(--qwa-surface-2); border-left: 3px solid var(--qwa-warning); }
+    .decision { background: var(--qwa-surface-2); border-left: 3px solid var(--qwa-success); }
+
+    /* Fiche */
+    .fiche { background: var(--qwa-surface); border: 1px solid var(--qwa-border); border-radius: var(--qwa-radius-lg); padding: 1.2rem; margin: 1rem 0; }
+    .fiche table { margin: 0; }
+    .fiche td { background: transparent !important; border: none; padding: 0.25rem 0.75rem; }
+    .fiche .label { font-weight: 600; color: var(--qwa-accent); width: 180px; }
+
+    /* Schema / Flow */
+    .schema { display: flex; align-items: center; justify-content: center; gap: 0.5rem; margin: 1.2rem 0; font-size: 0.82rem; font-weight: 600; flex-wrap: wrap; }
+    .schema .box { background: var(--qwa-accent); color: #fff; padding: 0.5rem 0.8rem; border-radius: var(--qwa-radius); text-align: center; font-size: 0.8rem; }
+    .schema .box.green { background: var(--qwa-success); }
+    .schema .box.orange { background: var(--qwa-warning); color: #000; }
+    .schema .box.red { background: var(--qwa-danger); }
+    .schema .box.purple { background: #8e44ad; }
+    .schema .arrow { font-size: 1.2rem; color: var(--qwa-text-dim); }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 30px; margin: 1rem 0; }
+    .timeline::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; width: 3px; background: var(--qwa-accent); border-radius: 2px; }
+    .tl-item { position: relative; margin-bottom: 1rem; padding: 0.8rem 1rem; background: var(--qwa-surface); border: 1px solid var(--qwa-border); border-radius: var(--qwa-radius); }
+    .tl-item::before { content: ''; position: absolute; left: -26px; top: 14px; width: 13px; height: 13px; background: var(--qwa-bg); border: 3px solid var(--qwa-accent); border-radius: 50%; }
+    .tl-item.done::before { background: var(--qwa-success); border-color: var(--qwa-success); }
+    .tl-item.active::before { background: var(--qwa-accent); border-color: var(--qwa-accent); box-shadow: 0 0 0 4px rgba(var(--qwa-accent-rgb, 59,130,246),0.2); }
+    .tl-item .tl-date { font-size: 0.72rem; color: var(--qwa-text-dim); font-weight: 600; text-transform: uppercase; }
+    .tl-item .tl-title { font-size: 0.95rem; font-weight: 700; margin: 0.15rem 0; }
+    .tl-item .tl-body { font-size: 0.82rem; color: var(--qwa-text-dim); }
+    .tl-item .tl-revenue { font-size: 0.78rem; font-weight: 700; color: var(--qwa-success); margin-top: 0.3rem; }
+    .tl-item .tl-cost { font-size: 0.78rem; font-weight: 700; color: var(--qwa-danger); margin-top: 0.3rem; }
+
+    /* Diagram */
+    .diagram {
+      background: var(--qwa-surface);
+      border: 1px solid var(--qwa-border);
+      border-radius: var(--qwa-radius);
+      padding: 1.2rem 1.5rem;
+      font-family: var(--qwa-font-mono);
+      font-size: 0.82rem; line-height: 1.6;
+      overflow-x: auto; margin: 1rem 0;
+      white-space: pre;
+    }
+    .comment { color: var(--qwa-text-dim); }
+
+    /* Org chart */
+    .org-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+    .org-card {
+      background: var(--qwa-surface);
+      border: 1px solid var(--qwa-border);
+      border-radius: var(--qwa-radius-lg);
+      padding: 1rem; text-align: center;
+    }
+    .org-card .name { font-weight: 700; font-size: 1rem; margin-bottom: 0.2rem; }
+    .org-card .role { font-size: 0.78rem; color: var(--qwa-accent); font-weight: 600; text-transform: uppercase; }
+    .org-card .detail { font-size: 0.82rem; color: var(--qwa-text-dim); margin-top: 0.4rem; }
+
+    /* Funnel */
+    .funnel { margin: 1.5rem 0; }
+    .funnel-step {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.6rem 1rem; margin-bottom: 0.3rem;
+      border-radius: var(--qwa-radius);
+      font-size: 0.88rem;
+    }
+    .funnel-step .num {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.75rem; color: #fff; flex-shrink: 0;
+    }
+    .funnel-step .desc { flex: 1; }
+    .funnel-step .metric { font-weight: 700; font-size: 0.82rem; white-space: nowrap; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .doc-sidebar { display: none; }
+      .doc-content { padding: 1.5rem 1rem; }
+      .concept-grid, .org-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="doc-sidebar">
+  <div class="doc-sidebar-header">
+    <div class="logo">Q</div>
+    <span>Dialer</span>
+  </div>
+  <nav class="doc-sidebar-nav">
+
+    <a class="nav-item active" href="#timeline" onclick="navTo(this)">
+      <span class="material-symbols-rounded">timeline</span> Timeline
+    </a>
+
+    <div class="nav-label">Projet</div>
+    <a class="nav-item" href="#vision" onclick="navTo(this)">
+      <span class="material-symbols-rounded">rocket_launch</span> Vision
+    </a>
+    <a class="nav-item" href="#produit" onclick="navTo(this)">
+      <span class="material-symbols-rounded">phone_in_talk</span> Le Produit
+    </a>
+    <a class="nav-item" href="#architecture" onclick="navTo(this)">
+      <span class="material-symbols-rounded">dashboard</span> Architecture
+    </a>
+
+    <div class="nav-label">Force de Vente</div>
+    <a class="nav-item" href="#equipe" onclick="navTo(this)">
+      <span class="material-symbols-rounded">groups</span> Equipe
+    </a>
+    <a class="nav-item" href="#processus" onclick="navTo(this)">
+      <span class="material-symbols-rounded">conversion_path</span> Processus de Vente
+    </a>
+    <a class="nav-item" href="#agents" onclick="navTo(this)">
+      <span class="material-symbols-rounded">support_agent</span> Pipeline Agents
+    </a>
+    <a class="nav-item" href="#commissions" onclick="navTo(this)">
+      <span class="material-symbols-rounded">payments</span> Commissions
+    </a>
+
+    <div class="nav-label">Clients</div>
+    <a class="nav-item" href="#clients" onclick="navTo(this)">
+      <span class="material-symbols-rounded">business</span> Portefeuille Clients
+    </a>
+    <a class="nav-item" href="#campagnes" onclick="navTo(this)">
+      <span class="material-symbols-rounded">campaign</span> Campagnes
+    </a>
+    <a class="nav-item" href="#database" onclick="navTo(this)">
+      <span class="material-symbols-rounded">database</span> Base de Contacts
+    </a>
+
+    <div class="nav-label">Revenus</div>
+    <a class="nav-item" href="#modele" onclick="navTo(this)">
+      <span class="material-symbols-rounded">account_balance</span> Modele Economique
+    </a>
+    <a class="nav-item" href="#projections" onclick="navTo(this)">
+      <span class="material-symbols-rounded">trending_up</span> Projections
+    </a>
+
+    <div class="nav-label">Technique</div>
+    <a class="nav-item" href="#stack" onclick="navTo(this)">
+      <span class="material-symbols-rounded">code</span> Stack Technique
+    </a>
+    <a class="nav-item" href="#modules" onclick="navTo(this)">
+      <span class="material-symbols-rounded">widgets</span> Modules
+    </a>
+    <a class="nav-item" href="#data-model" onclick="navTo(this)">
+      <span class="material-symbols-rounded">account_tree</span> Data Model
+    </a>
+
+    <div class="nav-label">Gestion</div>
+    <a class="nav-item" href="#risques" onclick="navTo(this)">
+      <span class="material-symbols-rounded">warning</span> Risques
+    </a>
+    <a class="nav-item" href="#decisions" onclick="navTo(this)">
+      <span class="material-symbols-rounded">gavel</span> Decisions
+    </a>
+
+  </nav>
+  <div class="doc-sidebar-footer">
+    Qwanyx Dialer v1.0 — Dec 2026
+  </div>
+</aside>
+
+<!-- CONTENT -->
+<main class="doc-content">
+<div class="doc-inner">
+
+<h1>Qwanyx Dialer</h1>
+<p class="subtitle">Systeme de cold calling pour equipes — Premier produit revenue de Qwanyx</p>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="timeline">Timeline</h2>
+
+<div class="timeline">
+  <div class="tl-item done">
+    <div class="tl-date">Mai 2026</div>
+    <div class="tl-title">Phase 0 — Conception & Strategie</div>
+    <div class="tl-body">Definition produit avec Alain Valencia. Strategie DSDR. Identification du modele : cold call → rendez-vous → commission. Premiere architecture du dialer.</div>
+  </div>
+  <div class="tl-item done">
+    <div class="tl-date">Juin — Septembre 2026</div>
+    <div class="tl-title">Phase 1 — Developpement MVP</div>
+    <div class="tl-body">
+      Construction du dialer complet en vanilla JS :
+      <ul style="margin:0.5rem 0 0;font-size:0.82rem;">
+        <li>Interface d'appel (QR code, disposition, notes, heat slider)</li>
+        <li>Gestion contacts & organisations</li>
+        <li>Systeme de campagnes multi-tenant</li>
+        <li>6 systemes de qualification (BANT, MEDDIC, CHAMP, SPIN, SCOTSMAN, GPCT)</li>
+        <li>Prise de rendez-vous avec calendrier</li>
+        <li>Script & FAQ dynamiques par campagne</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tl-item done">
+    <div class="tl-date">Octobre 2026</div>
+    <div class="tl-title">Phase 2 — Premier Client Test</div>
+    <div class="tl-body">Probos signe : 20 rendez-vous payes a 35 EUR chacun. Alain Valencia recrute 2 agents supplementaires. Import base de donnees belge (fiduciaires, KBO/BCE).</div>
+    <div class="tl-revenue">+700 EUR (premier revenu)</div>
+  </div>
+  <div class="tl-item active">
+    <div class="tl-date">Novembre — Decembre 2026</div>
+    <div class="tl-title">Phase 3 — Stabilisation & Multi-Tenant</div>
+    <div class="tl-body">
+      <ul style="margin:0;font-size:0.82rem;">
+        <li>Architecture cross-system : carte du contact (orgs + campagnes de tous les systemes)</li>
+        <li>Deuxieme client : GoWest</li>
+        <li>Correction des doublons directory</li>
+        <li>Agenda & plages bloquees (en cours)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-date">Janvier 2027</div>
+    <div class="tl-title">Phase 4 — Confirmation & Suivi</div>
+    <div class="tl-body">Email de confirmation automatique au prospect. Rappel J-1. Suivi du taux d'honneur des rendez-vous. Dashboard performance agent.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-date">Fevrier 2027</div>
+    <div class="tl-title">Phase 5 — Commissions & Facturation</div>
+    <div class="tl-body">Dashboard commission par agent. Calcul automatique. Recap mensuel (HTML/PDF). Integration paiement Qwanyx.</div>
+  </div>
+  <div class="tl-item">
+    <div class="tl-date">Q2 2027</div>
+    <div class="tl-title">Phase 6 — Scale 300 Agents</div>
+    <div class="tl-body">Pipeline automatise : recrutement → formation (Qwanyz) → activation → appels → commission → facturation. Marketplace agents (modele Fiverr).</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="vision">Vision</h2>
+
+<div class="note">
+  <strong>Le Dialer est le premier produit generateur de revenus de Qwanyx.</strong><br>
+  Un systeme de cold calling complet pour equipes commerciales, ou chaque rendez-vous confirme se monetise. L'objectif : 300 agents autonomes sur un pipeline 100% automatise.
+</div>
+
+<div class="concept-grid">
+  <div class="concept-card">
+    <h4><span class="badge badge--accent">Revenue Machine</span></h4>
+    <p>Chaque rendez-vous confirme = 35 EUR. 10 agents x 3 RDV/jour = 1 050 EUR/jour. Le modele scale lineairement.</p>
+  </div>
+  <div class="concept-card">
+    <h4><span class="badge badge--green">Zero Friction</span></h4>
+    <p>L'agent n'a besoin que d'un navigateur et d'un telephone. Formation via Qwanyz. Pas d'installation, pas de logiciel.</p>
+  </div>
+  <div class="concept-card">
+    <h4><span class="badge badge--orange">Multi-Tenant</span></h4>
+    <p>Chaque client (Probos, GoWest...) a son propre systeme, ses campagnes, ses calendriers. Les agents voient uniquement ce qui les concerne.</p>
+  </div>
+  <div class="concept-card">
+    <h4><span class="badge badge--purple">DSDR Integre</span></h4>
+    <p>Le Dialer alimente le DSDR (email automatise). Call → SMS → landing page → inscription → emails IA. Double canal, double efficacite.</p>
+  </div>
+</div>
+
+<h3>La proposition de valeur</h3>
+
+<p>Le client obtient des rendez-vous qualifies sans effort. Il ne gere ni les agents, ni les appels, ni la base de contacts. Qwanyx fournit tout : la plateforme, les agents, la base de donnees, les scripts, la qualification, et la facturation.</p>
+
+<div class="decision">
+  <strong>Positionnement :</strong> Service premium, pas discount. On qualifie chaque contact. On ne spam pas. C'est l'argument de vente — pas un frein.
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="produit">Le Produit</h2>
+
+<h3>Interface Agent — 8 vues</h3>
+
+<table>
+  <tr><th>Vue</th><th>Description</th><th>Status</th></tr>
+  <tr><td><strong>Dialer</strong></td><td>Interface d'appel principale. QR code, disposition, notes, heat slider, qualification BANT</td><td><span class="badge badge--green">OK</span></td></tr>
+  <tr><td><strong>Campagnes</strong></td><td>Liste des campagnes actives. Selection de la campagne de travail</td><td><span class="badge badge--green">OK</span></td></tr>
+  <tr><td><strong>Contacts</strong></td><td>Repertoire complet. 14 filtres. Creation contact/organisation. Recherche cross-system</td><td><span class="badge badge--green">OK</span></td></tr>
+  <tr><td><strong>Produit (RDV)</strong></td><td>Liste + calendrier des rendez-vous. Calendrier 7j, 8h-19h, slots 30min</td><td><span class="badge badge--orange">En cours</span></td></tr>
+  <tr><td><strong>Script</strong></td><td>Script d'appel dynamique par campagne. Pitch, questions, closes, benefices</td><td><span class="badge badge--green">OK</span></td></tr>
+  <tr><td><strong>FAQ</strong></td><td>Objections, lexique, matrice benefices. Par campagne</td><td><span class="badge badge--green">OK</span></td></tr>
+  <tr><td><strong>Parametres</strong></td><td>Nom agent, selection systeme multi-tenant</td><td><span class="badge badge--green">OK</span></td></tr>
+  <tr><td><strong>Agents</strong></td><td>Gestion des agents (admin only). Activation/desactivation</td><td><span class="badge badge--orange">En cours</span></td></tr>
+</table>
+
+<h3>Systemes de qualification</h3>
+
+<div class="concept-grid">
+  <div class="concept-card">
+    <h4><span class="badge badge--accent">BANT</span> (defaut)</h4>
+    <p>Budget, Autorite, Besoin, Timing — le classique pour la qualification rapide en B2B.</p>
+  </div>
+  <div class="concept-card">
+    <h4><span class="badge badge--green">MEDDIC</span></h4>
+    <p>Metriques, Acheteur eco., Criteres, Processus, Douleur, Champion — ventes complexes.</p>
+  </div>
+  <div class="concept-card">
+    <h4><span class="badge badge--orange">SPIN</span></h4>
+    <p>Situation, Probleme, Implication, Benefice — decouverte approfondie des besoins.</p>
+  </div>
+  <div class="concept-card">
+    <h4><span class="badge badge--purple">+3 autres</span></h4>
+    <p>CHAMP, SCOTSMAN, GPCT — configurables par campagne selon la methodologie du client.</p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="architecture">Architecture</h2>
+
+<div class="diagram"><span class="comment">  Architecture Multi-Tenant du Dialer</span>
+
+  ┌─────────────────────────────────────────────────────────┐
+  │                    <strong>system.db</strong>                           │
+  │              (Repertoire Global Contacts)                │
+  │                                                         │
+  │  Contacts ──── Organisations ──── Users ──── Roles      │
+  │  (tous les     (PME, SA...)      (agents,    (admin,    │
+  │   prospects)                      admins)     member)   │
+  └────────────┬──────────────────────┬─────────────────────┘
+               │                      │
+      ┌────────▼────────┐    ┌───────▼─────────┐
+      │  <strong>Probos.db</strong>       │    │  <strong>GoWest.db</strong>       │
+      │  (Workspace)     │    │  (Workspace)     │
+      │                  │    │                  │
+      │  Campagnes       │    │  Campagnes       │
+      │  ├─ Fiduciaires  │    │  ├─ Energie      │
+      │  └─ PME Liege    │    │  └─ Horeca       │
+      │                  │    │                  │
+      │  campaign_contact│    │  campaign_contact│
+      │  (edges)         │    │  (edges)         │
+      │                  │    │                  │
+      │  has_contact     │    │  has_contact     │
+      │  (org → contact) │    │  (org → contact) │
+      │                  │    │                  │
+      │  Sessions (RDV)  │    │  Sessions (RDV)  │
+      └──────────────────┘    └──────────────────┘
+
+  <span class="comment">La "carte du contact" : quand un prospect appelle,
+  le Dialer interroge TOUS les systemes de l'agent en
+  parallele pour retrouver orgs + campagnes + status.</span></div>
+
+<h3>Flux de donnees</h3>
+
+<div class="schema">
+  <div class="box">Agent appelle</div>
+  <div class="arrow">→</div>
+  <div class="box green">Disposition</div>
+  <div class="arrow">→</div>
+  <div class="box orange">Edge mis a jour</div>
+  <div class="arrow">→</div>
+  <div class="box purple">Prochain contact</div>
+</div>
+
+<div class="schema">
+  <div class="box">RDV pris</div>
+  <div class="arrow">→</div>
+  <div class="box green">Node meeting</div>
+  <div class="arrow">→</div>
+  <div class="box orange">Email confirm.</div>
+  <div class="arrow">→</div>
+  <div class="box red">Commission</div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="equipe">Equipe</h2>
+
+<div class="org-grid">
+  <div class="org-card">
+    <div class="name">Philippe Coenen</div>
+    <div class="role">CEO & Fondateur</div>
+    <div class="detail">Produit, tech, strategie. Architecte du systeme Qwanyx.</div>
+  </div>
+  <div class="org-card">
+    <div class="name">Alain Fabi</div>
+    <div class="role">COO — 35% shares</div>
+    <div class="detail">Decisions strategiques, business development, finances.</div>
+  </div>
+  <div class="org-card">
+    <div class="name">Alain Valencia</div>
+    <div class="role">Directeur Commercial</div>
+    <div class="detail">Premier vendeur. A signe Probos. Recrute les agents. Terrain.</div>
+  </div>
+  <div class="org-card">
+    <div class="name">Developpeur (TBD)</div>
+    <div class="role">Stagiaire Dev</div>
+    <div class="detail">Etudiant, stage 2 mois. Objectif : embauche a ~2 500 EUR/mois.</div>
+  </div>
+</div>
+
+<h3>Roles dans le Dialer</h3>
+
+<table>
+  <tr><th>Role</th><th>Acces</th><th>Responsabilites</th></tr>
+  <tr><td><strong>Superuser</strong></td><td>Tous les systemes, toutes les campagnes, directory global</td><td>Philippe. Gestion technique, imports, debug, architecture</td></tr>
+  <tr><td><strong>Admin</strong></td><td>Un ou plusieurs systemes. Gestion agents & campagnes</td><td>Alain Valencia. Active/desactive agents, configure campagnes, voit les stats</td></tr>
+  <tr><td><strong>Agent</strong></td><td>Campagnes assignees uniquement</td><td>Appelle, qualifie, prend des RDV. Voit ses commissions</td></tr>
+  <tr><td><strong>Client</strong></td><td>Calendrier, meetings, rapports</td><td>Le client final (Probos, GoWest). Voit les RDV pris pour lui</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="processus">Processus de Vente</h2>
+
+<h3>Le flux d'un appel</h3>
+
+<div class="funnel">
+  <div class="funnel-step" style="background: rgba(59,130,246,0.15);">
+    <div class="num" style="background: var(--qwa-accent);">1</div>
+    <div class="desc"><strong>Preparation</strong> — L'agent ouvre le Dialer, selectionne sa campagne. Le script et la FAQ sont charges.</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(59,130,246,0.12);">
+    <div class="num" style="background: var(--qwa-accent);">2</div>
+    <div class="desc"><strong>Appel</strong> — QR code ou numero direct. Chrono actif. Le pitch s'affiche.</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(81,207,102,0.15);">
+    <div class="num" style="background: var(--qwa-success);">3</div>
+    <div class="desc"><strong>Qualification</strong> — Badges BANT en temps reel. Heat slider. Notes d'appel.</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(81,207,102,0.12);">
+    <div class="num" style="background: var(--qwa-success);">4</div>
+    <div class="desc"><strong>Disposition</strong> — Pas de reponse, occupe, barrage, rappeler, RDV pris, converti, pas interesse...</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(255,169,77,0.15);">
+    <div class="num" style="background: var(--qwa-warning);">5</div>
+    <div class="desc"><strong>Rendez-vous</strong> — Si interesse : selection du slot dans le calendrier client. Booking instantane.</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(142,68,173,0.15);">
+    <div class="num" style="background: #8e44ad;">6</div>
+    <div class="desc"><strong>Confirmation</strong> — Email automatique au prospect. Lien de confirmation/annulation. Rappel J-1.</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(255,107,107,0.12);">
+    <div class="num" style="background: var(--qwa-danger);">7</div>
+    <div class="desc"><strong>Commission</strong> — Meeting honore = commission creditee automatiquement sur le compte de l'agent.</div>
+  </div>
+</div>
+
+<h3>Script : la methode Elevator Pitch</h3>
+
+<div class="note">
+  <strong>30 secondes max.</strong> Pas un discours — un pitch d'ascenseur. L'agent sait qui il appelle, ce qu'il vend, et pourquoi ca interesse. Le reste, c'est le prospect qui parle.
+</div>
+
+<table>
+  <tr><th>Etape</th><th>Duree</th><th>Objectif</th></tr>
+  <tr><td><strong>Accroche</strong></td><td>10s</td><td>Captiver. Pas de "je suis untel de la societe machin". Droit au but.</td></tr>
+  <tr><td><strong>Raison</strong></td><td>10s</td><td>Pourquoi cet appel, maintenant, pour cette personne.</td></tr>
+  <tr><td><strong>Question</strong></td><td>10s</td><td>Une seule question ouverte qui lance la discussion.</td></tr>
+  <tr><td><strong>Valeur</strong></td><td>20s</td><td>Si le prospect reagit : proposition de valeur concrete.</td></tr>
+  <tr><td><strong>Close</strong></td><td>15s</td><td>"Mardi ou jeudi ?" — alternative simple, pas de oui/non.</td></tr>
+</table>
+
+<h3>Integration DSDR</h3>
+
+<p>Le Dialer et le DSDR sont complementaires :</p>
+
+<div class="schema">
+  <div class="box">Appel telephonique</div>
+  <div class="arrow">→</div>
+  <div class="box green">Accord verbal</div>
+  <div class="arrow">→</div>
+  <div class="box orange">SMS avec lien</div>
+  <div class="arrow">→</div>
+  <div class="box purple">Landing page</div>
+  <div class="arrow">→</div>
+  <div class="box red">DSDR (emails IA)</div>
+</div>
+
+<p>Le prospect qui ne prend pas rendez-vous immediatement entre dans le funnel DSDR. L'IA prend le relais par email, avec le contexte de l'appel. Double canal, zero perte de leads.</p>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="agents">Pipeline Agents</h2>
+
+<h3>Le parcours d'un agent</h3>
+
+<div class="funnel">
+  <div class="funnel-step" style="background: rgba(59,130,246,0.15);">
+    <div class="num" style="background: var(--qwa-accent);">1</div>
+    <div class="desc"><strong>Inscription</strong> — L'agent s'inscrit sur Qwanyx. Compte cree, email pro genere.</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(59,130,246,0.12);">
+    <div class="num" style="background: var(--qwa-accent);">2</div>
+    <div class="desc"><strong>Formation</strong> — Cours obligatoires sur Qwanyz (SRS). Script, produit, objections, outil.</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(81,207,102,0.15);">
+    <div class="num" style="background: var(--qwa-success);">3</div>
+    <div class="desc"><strong>Activation</strong> — Admin valide. Campagnes assignees. Contacts visibles.</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(81,207,102,0.12);">
+    <div class="num" style="background: var(--qwa-success);">4</div>
+    <div class="desc"><strong>Appels</strong> — L'agent appelle. Stats trackees : appels/jour, duree, activite.</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(255,169,77,0.15);">
+    <div class="num" style="background: var(--qwa-warning);">5</div>
+    <div class="desc"><strong>Rendez-vous</strong> — Acces aux calendriers clients. Booking en un clic.</div>
+  </div>
+  <div class="funnel-step" style="background: rgba(142,68,173,0.15);">
+    <div class="num" style="background: #8e44ad;">6</div>
+    <div class="desc"><strong>Commission</strong> — Calcul automatique. Dashboard temps reel. Paiement mensuel.</div>
+  </div>
+</div>
+
+<h3>Objectif : 300 agents</h3>
+
+<div class="warning">
+  <strong>Le bottleneck n'est pas la tech — c'est l'onboarding.</strong> A 300 agents, il faut que l'inscription, la formation, l'activation et le paiement soient 100% automatises. Aucune intervention humaine dans le flux standard.
+</div>
+
+<table>
+  <tr><th>Jalon</th><th>Agents</th><th>Revenue mensuel estime</th><th>Infrastructure requise</th></tr>
+  <tr><td>Phase actuelle</td><td>1-3</td><td>~2 100 EUR</td><td>Gestion manuelle OK</td></tr>
+  <tr><td>Q1 2027</td><td>10-20</td><td>~10 500 — 21 000 EUR</td><td>Admin panel, formation Qwanyz</td></tr>
+  <tr><td>Q2 2027</td><td>50-100</td><td>~52 500 — 105 000 EUR</td><td>Pipeline auto, commissions, marketplace</td></tr>
+  <tr><td>Q4 2027</td><td>300</td><td>~315 000 EUR</td><td>Full automation, support tier 1</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="commissions">Commissions</h2>
+
+<div class="fiche">
+  <table>
+    <tr><td class="label">Prix par rendez-vous</td><td><strong>35 EUR</strong> (configurable par campagne)</td></tr>
+    <tr><td class="label">Commission agent</td><td>A definir — % du prix RDV (ex: 50% = 17,50 EUR/RDV)</td></tr>
+    <tr><td class="label">Marge Qwanyx</td><td>Le complement (ex: 50% = 17,50 EUR/RDV)</td></tr>
+    <tr><td class="label">Declencheur</td><td>Meeting honore et confirme par le client</td></tr>
+    <tr><td class="label">Frequence paiement</td><td>Mensuel — recap le 1er du mois</td></tr>
+    <tr><td class="label">Transparence</td><td>L'agent voit ses gains en temps reel dans le Dialer</td></tr>
+  </table>
+</div>
+
+<h3>Mecanisme</h3>
+
+<ol>
+  <li>L'agent prend un RDV → edge <code>campaign_contact</code> mis a jour avec status "meeting"</li>
+  <li>Email de confirmation envoye au prospect</li>
+  <li>Le client confirme que le meeting a eu lieu (formulaire simple)</li>
+  <li>Commission creditee automatiquement sur le compte de l'agent</li>
+  <li>Recap mensuel genere (HTML/PDF) avec detail par RDV</li>
+</ol>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="clients">Portefeuille Clients</h2>
+
+<table>
+  <tr><th>Client</th><th>Systeme</th><th>Status</th><th>Campagnes</th><th>Detail</th></tr>
+  <tr>
+    <td><strong>Probos</strong></td>
+    <td><code>3084c8969de1496fbf1ae350</code></td>
+    <td><span class="badge badge--green">Actif</span></td>
+    <td>Fiduciaires, PME Liege</td>
+    <td>Premier client test. 20 RDV a 35 EUR. Alain Valencia gere la relation.</td>
+  </tr>
+  <tr>
+    <td><strong>GoWest</strong></td>
+    <td><code>6a912353af8205296f000000</code></td>
+    <td><span class="badge badge--orange">Onboarding</span></td>
+    <td>A definir</td>
+    <td>Deuxieme client. Configuration en cours.</td>
+  </tr>
+  <tr>
+    <td><strong>Qwanergy</strong></td>
+    <td>—</td>
+    <td><span class="badge badge--accent">Prospect</span></td>
+    <td>Energie (BY13 Petroleum)</td>
+    <td>Campagne test interne. Marche energetique, B2B industriel. Script complet redige.</td>
+  </tr>
+</table>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="campagnes">Campagnes</h2>
+
+<h3>Structure d'une campagne</h3>
+
+<div class="fiche">
+  <table>
+    <tr><td class="label">Type de node</td><td><code>campaign</code> dans le workspace du client</td></tr>
+    <tr><td class="label">Contenu</td><td>Pitch, FAQ, objections, lexique, matrice benefices</td></tr>
+    <tr><td class="label">Qualification</td><td>Systeme configurable (BANT, MEDDIC, etc.)</td></tr>
+    <tr><td class="label">Horaires</td><td>Plages d'appel autorisees (ex: 9h-12h, 14h-17h)</td></tr>
+    <tr><td class="label">Prix RDV</td><td>Configurable par campagne (defaut 35 EUR)</td></tr>
+    <tr><td class="label">Contacts</td><td>Relies via edge <code>campaign_contact</code> (source=campaign, target=contact)</td></tr>
+    <tr><td class="label">Agents</td><td>Assignes par l'admin. Un agent peut avoir plusieurs campagnes</td></tr>
+  </table>
+</div>
+
+<h3>Exemple : Campagne Qwanergy</h3>
+
+<table>
+  <tr><th>Element</th><th>Contenu</th></tr>
+  <tr><td><strong>Accroche</strong></td><td>"Qwanergy — Accedez directement aux marches energetiques mondiaux, sans intermediaires inutiles, avec des prix stabilises."</td></tr>
+  <tr><td><strong>Raison</strong></td><td>"Je vous contacte pour voir comment securiser vos approvisionnements petroliers tout en reduisant l'impact de la volatilite."</td></tr>
+  <tr><td><strong>Question</strong></td><td>"Comment gerez-vous vos approvisionnements petroliers face a la volatilite des prix et aux contraintes logistiques ?"</td></tr>
+  <tr><td><strong>Close</strong></td><td>"Un echange de 20-30 min pour analyser vos besoins — mardi ou jeudi matin ?"</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="database">Base de Contacts Belgique</h2>
+
+<div class="fiche">
+  <table>
+    <tr><td class="label">Source</td><td>KBO/BCE (Banque-Carrefour des Entreprises) — donnees publiques</td></tr>
+    <tr><td class="label">Enrichissement</td><td>Scraping automatise : telephone, email, site web</td></tr>
+    <tr><td class="label">Stockage</td><td>system.db (directory global) sous le systeme owner</td></tr>
+    <tr><td class="label">Segments disponibles</td><td>Fiduciaires, PME, services communaux, horeca, consultants...</td></tr>
+    <tr><td class="label">Volume</td><td>Milliers de contacts, croissance continue</td></tr>
+    <tr><td class="label">Import</td><td>Scripts dans <code>SCRAPPING/KBO/</code> et <code>SCRAPPING/PROBOS/</code></td></tr>
+  </table>
+</div>
+
+<div class="decision">
+  <strong>Decision architecturale :</strong> Les contacts du directory sont GLOBAUX (stockes sous le system_id du owner, pas du tenant). Les edges de campagne vivent dans les workspaces des clients. La "carte du contact" les rassemble a la volee.
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="modele">Modele Economique</h2>
+
+<h3>Sources de revenus</h3>
+
+<table>
+  <tr><th>Source</th><th>Prix</th><th>Marge</th><th>Volume</th></tr>
+  <tr><td><strong>Rendez-vous confirmes</strong></td><td>35 EUR/RDV</td><td>~50% apres commission agent</td><td>Lineaire avec nb agents</td></tr>
+  <tr><td><strong>Bases de donnees</strong></td><td>A definir (par secteur)</td><td>Elevee (scraping automatise)</td><td>Par client, a la demande</td></tr>
+  <tr><td><strong>Landing pages clients</strong></td><td>Inclus ou premium</td><td>100% (generees automatiquement)</td><td>Par client</td></tr>
+  <tr><td><strong>Service telephonique premium</strong></td><td>5 000 — 10 000 EUR/mois</td><td>~60% (90 EUR/jour/telephoniste)</td><td>Grands comptes uniquement</td></tr>
+  <tr><td><strong>Formation agents (Qwanyz)</strong></td><td>Inclus ou payant</td><td>100% (SRS automatise)</td><td>Par agent</td></tr>
+</table>
+
+<h3>Couts operationnels</h3>
+
+<table>
+  <tr><th>Poste</th><th>Cout</th><th>Notes</th></tr>
+  <tr><td>Serveur Brain</td><td>~30 EUR/mois</td><td>VPS actuel (ubuntu@37.59.127.34)</td></tr>
+  <tr><td>Commission agents</td><td>~50% du CA RDV</td><td>Variable, lineaire</td></tr>
+  <tr><td>Scraping / enrichissement</td><td>Temps dev</td><td>Automatise, cout marginal nul</td></tr>
+  <tr><td>Support</td><td>0 EUR (auto)</td><td>Formation Qwanyz + FAQ dans le Dialer</td></tr>
+  <tr class="total"><td><strong>Marge nette estimee</strong></td><td colspan="2"><strong>~40-50% du CA</strong></td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="projections">Projections</h2>
+
+<table>
+  <tr><th>Scenario</th><th>Agents</th><th>RDV/agent/jour</th><th>Jours/mois</th><th>CA mensuel</th><th>Marge nette (~45%)</th></tr>
+  <tr><td>Actuel</td><td>3</td><td>2</td><td>22</td><td class="r">4 620 EUR</td><td class="r pos">2 079 EUR</td></tr>
+  <tr><td>Q1 2027</td><td>15</td><td>2.5</td><td>22</td><td class="r">28 875 EUR</td><td class="r pos">12 994 EUR</td></tr>
+  <tr><td>Q2 2027</td><td>50</td><td>3</td><td>22</td><td class="r">115 500 EUR</td><td class="r pos">51 975 EUR</td></tr>
+  <tr><td>Q3 2027</td><td>150</td><td>3</td><td>22</td><td class="r">346 500 EUR</td><td class="r pos">155 925 EUR</td></tr>
+  <tr class="total"><td><strong>Objectif Q4 2027</strong></td><td><strong>300</strong></td><td><strong>3</strong></td><td><strong>22</strong></td><td class="r"><strong>693 000 EUR</strong></td><td class="r pos"><strong>311 850 EUR</strong></td></tr>
+</table>
+
+<div class="warning">
+  <strong>Hypotheses conservatrices :</strong> 2-3 RDV/agent/jour, 22 jours ouvrables. Le prix de 35 EUR est le plancher — les campagnes a haute valeur (energie, finance) peuvent facturer plus.
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="stack">Stack Technique</h2>
+
+<div class="fiche">
+  <table>
+    <tr><td class="label">Frontend</td><td><strong>Vanilla JavaScript</strong> — zero framework, zero dependance</td></tr>
+    <tr><td class="label">Backend</td><td><strong>Qwanyx Brain</strong> (Rust) — API REST via SPU coprocessors</td></tr>
+    <tr><td class="label">Base de donnees</td><td>Graphe (nodes + edges) par systeme. SQLite par workspace</td></tr>
+    <tr><td class="label">Auth</td><td>JWT tokens via <code>auth</code> coprocessor</td></tr>
+    <tr><td class="label">API</td><td><code>POST https://api.qwanyx.com/spu/invoke</code></td></tr>
+    <tr><td class="label">Hebergement app</td><td>GitHub Pages (<code>dev-qwanyx/apps</code>)</td></tr>
+    <tr><td class="label">Serveur Brain</td><td>VPS Qwanyx (37.59.127.34) — Docker</td></tr>
+    <tr><td class="label">Fichiers source</td><td><code>QWANYX-CLI/web/apps/dialer/</code> (dialer.js ~214 KB, dialer.css ~53 KB)</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="modules">Modules — Feuille de Route</h2>
+
+<table>
+  <tr><th>Module</th><th>Priorite</th><th>Status</th><th>Description</th></tr>
+  <tr>
+    <td><strong>M1 — Administration Agents</strong></td>
+    <td><span class="badge badge--red">100%</span></td>
+    <td><span class="badge badge--orange">En cours</span></td>
+    <td>Inscription, liste, activation/desactivation, multi-systeme, stats appels, dashboard performance</td>
+  </tr>
+  <tr>
+    <td><strong>M2 — Calendrier & Planning</strong></td>
+    <td><span class="badge badge--red">90%</span></td>
+    <td><span class="badge badge--orange">En cours</span></td>
+    <td>Calendriers clients, dispo commerciaux, slot picker, collision detection, plages bloquees</td>
+  </tr>
+  <tr>
+    <td><strong>M3 — Confirmation Auto</strong></td>
+    <td><span class="badge badge--orange">80%</span></td>
+    <td><span class="badge badge--accent">A faire</span></td>
+    <td>Email confirmation, lien confirm/annulation, rappel J-1, tracking status</td>
+  </tr>
+  <tr>
+    <td><strong>M4 — Suivi & Recuperation</strong></td>
+    <td><span class="badge badge--orange">50%</span></td>
+    <td><span class="badge badge--accent">A faire</span></td>
+    <td>Dashboard RDV agent, feedback client, re-engagement no-shows, metriques honneur</td>
+  </tr>
+  <tr>
+    <td><strong>M5 — Commissions & Facturation</strong></td>
+    <td><span class="badge badge--orange">50%</span></td>
+    <td><span class="badge badge--accent">A faire</span></td>
+    <td>Dashboard commission, historique 12 mois, calcul auto, recap PDF, prix par campagne</td>
+  </tr>
+</table>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="data-model">Data Model</h2>
+
+<h3>Nodes</h3>
+
+<table>
+  <tr><th>Type</th><th>Workspace</th><th>Description</th></tr>
+  <tr><td><code>contact</code></td><td>system.db</td><td>Prospect ou contact. Nom, telephone, email, fonction, entreprise</td></tr>
+  <tr><td><code>organisation</code></td><td>system.db</td><td>Societe (PME, SA...). Peut contenir des contacts (edge has_contact)</td></tr>
+  <tr><td><code>campaign</code></td><td>Workspace client</td><td>Campagne d'appels. Pitch, FAQ, qualification, horaires, prix</td></tr>
+  <tr><td><code>meeting</code></td><td>Workspace client</td><td>Rendez-vous pris. Date, heure, lieu, prospect, agent, client, status</td></tr>
+  <tr><td><code>system</code></td><td>system.db</td><td>Systeme/workspace. Un par client (Probos, GoWest...)</td></tr>
+</table>
+
+<h3>Edges</h3>
+
+<table>
+  <tr><th>Type</th><th>Source → Target</th><th>Data</th></tr>
+  <tr><td><code>has_contact</code></td><td>Organisation → Contact</td><td>—</td></tr>
+  <tr><td><code>campaign_contact</code></td><td>Campaign → Contact</td><td>status, attempts, last_call, call_notes, heat</td></tr>
+  <tr><td><code>campaign_meeting</code></td><td>Campaign → Meeting</td><td>—</td></tr>
+  <tr><td><code>meeting_prospect</code></td><td>Meeting → Contact</td><td>—</td></tr>
+  <tr><td><code>meeting_agent</code></td><td>Meeting → User</td><td>—</td></tr>
+  <tr><td><code>session</code></td><td>Task → User</td><td>date, time, duration, status</td></tr>
+  <tr><td><code>role</code></td><td>User → System</td><td>role (admin/member), title</td></tr>
+</table>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="risques">Risques</h2>
+
+<table>
+  <tr><th>Risque</th><th>Impact</th><th>Mitigation</th></tr>
+  <tr>
+    <td><strong>Agents non performants</strong></td>
+    <td class="warn">Haut</td>
+    <td>Formation obligatoire Qwanyz. Stats temps reel. Desactivation rapide.</td>
+  </tr>
+  <tr>
+    <td><strong>No-shows rendez-vous</strong></td>
+    <td class="warn">Moyen</td>
+    <td>Email confirmation + rappel J-1. Commission uniquement si meeting honore.</td>
+  </tr>
+  <tr>
+    <td><strong>Scaling onboarding</strong></td>
+    <td class="warn">Haut</td>
+    <td>Pipeline 100% automatise avant d'atteindre 50 agents.</td>
+  </tr>
+  <tr>
+    <td><strong>GDPR / cold calling</strong></td>
+    <td class="neg">Critique</td>
+    <td>B2B uniquement. Enregistrement appels legal. Qualification = argument de vente premium.</td>
+  </tr>
+  <tr>
+    <td><strong>Dependance a un seul client</strong></td>
+    <td class="warn">Moyen</td>
+    <td>GoWest en onboarding. Qwanergy en test. Objectif : 5+ clients Q1 2027.</td>
+  </tr>
+  <tr>
+    <td><strong>Tresorerie</strong></td>
+    <td class="neg">Critique</td>
+    <td>Premier revenu via Probos. Scale rapide = cash flow positif des Q1 2027.</td>
+  </tr>
+  <tr>
+    <td><strong>Doublons directory</strong></td>
+    <td class="warn">Moyen</td>
+    <td>Dedup contacts importes vs crees manuellement. Merge automatique a implementer.</td>
+  </tr>
+</table>
+
+<!-- ═══════════════════════════════════════ -->
+<h2 id="decisions">Decisions</h2>
+
+<div class="decision">
+  <strong>[Mai 2026]</strong> Le Dialer sera le premier produit commercial de Qwanyx — avant le DSDR, avant la plateforme. Raison : revenu immediat, modele simple, scalable.<br><br>
+  <strong>[Oct 2026]</strong> Les contacts du directory sont globaux (system.db), les edges de campagne sont dans les workspaces clients. La "carte du contact" les rassemble cross-system.<br><br>
+  <strong>[Nov 2026]</strong> L'agent charge toutes ses campagnes de tous ses systemes au demarrage. La recherche de contexte (orgs + campagnes) se fait a la volee par contact, en parallele sur tous les systemes.<br><br>
+  <strong>[Dec 2026]</strong> Positionnement qualite premium : on ne spam pas, on qualifie. Le cold call avec autorisation est un argument de vente, pas une contrainte.<br><br>
+  <strong>[Dec 2026]</strong> Le service telephonique (qualification par appel) est une option premium a 5 000-10 000 EUR/mois pour grands comptes. Pas pour tout le monde.
+</div>
+
+</div>
+</main>
+
+<script>
+function navTo(el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+}
+// Scroll-spy
+const content = document.querySelector('.doc-content');
+const sections = document.querySelectorAll('h2[id]');
+const navItems = document.querySelectorAll('.nav-item[href^="#"]');
+content.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (s.getBoundingClientRect().top < 200) current = s.id;
+  });
+  navItems.forEach(n => {
+    n.classList.toggle('active', n.getAttribute('href') === '#' + current);
+  });
+});
+</script>
+
+</body>
+</html>
